@@ -14,3 +14,5 @@ Codex 按时间顺序在末尾追加记录。同一任务使用相同的任务�
 - 2026-12-23 19:09 | Codex | main | 同步协作文件 | 已完成 | 已在 GitHub 核对 main 上的提交 91b6961，包含 AGENT.md、AGENTS.md 和 work.md，文档格式检查通过。
 - 2026-12-23 19:11 | Codex | main | 区分操作日志 | 进行中 | 修订 AGENT.md 和 work.md，明确各 Agent 的日志归属。
 - 2026-12-23 19:11 | Codex | main | 区分操作日志 | 已完成 | 更新 AGENT.md 和 work.md，明确 work.md 仅供 Codex 写入，其他 Agent 自行命名并维护日志。文档链接与格式检查通过。
+- 2026-12-23 22:54 | Codex | main | 配置博客协作发布 | 进行中 | 核对本机 GitHub 推送、线上博客运行方式和部署授权，更新 AGENT.md 与必要的部署说明。
+- 2026-12-23 23:09 | Codex | main | 配置博客协作发布 | 已完成 | 复用本机 GitHub 推送凭据。配置博客专用发布账号并验证 status、拒绝任意 SSH 命令。用原线上提交 16aeff8 构建并完成切换，公网首页和健康检查正常。更新 AGENT.md 和 DEPLOY.md。
