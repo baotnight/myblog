@@ -12,18 +12,23 @@ const { title, published, description, tags, category, draft } = post.data;
 ---
 
 <li class="post-card">
-	<h2>
-		<a href={postUrl(post.id)}>{title}</a>
-	</h2>
-	<div class="post-meta">
-		<time datetime={toISODate(published)}>{formatDate(published)}</time>
-		{category && <span>· {category}</span>}
-		{draft && <span class="tag">草稿</span>}
+	<div class="post-card-top">
+		<div class="post-meta">
+			<time datetime={toISODate(published)}>{formatDate(published)}</time>
+			{category && <span class="post-category">{category}</span>}
+			{draft && <span class="tag tag--draft">草稿</span>}
+		</div>
 	</div>
+
+	<h3>
+		<a href={postUrl(post.id)}>{title}</a>
+	</h3>
+
 	{description && <p class="desc">{description}</p>}
+
 	{
 		tags.length > 0 && (
-			<div class="post-meta" style="margin-top:0.6rem">
+			<div class="post-tags">
 				{tags.map((tag: string) => (
 					<span class="tag">#{tag}</span>
 				))}

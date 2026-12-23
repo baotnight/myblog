@@ -2,35 +2,252 @@
 import { siteConfig } from "@/config";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import PostCard from "@components/PostCard.astro";
+import InkLandscape from "@components/InkLandscape.astro";
+import InkSeal from "@components/InkSeal.astro";
+import InkDivider from "@components/InkDivider.astro";
 import { getSortedPosts } from "@utils/posts";
+import { formatDate } from "@utils/date";
 
 const posts = await getSortedPosts();
 const recent = posts.slice(0, siteConfig.postsPerPage);
+const latestPost = posts[0];
+
+const siteHost = (() => {
+	try {
+		return new URL(siteConfig.siteUrl).host;
+	} catch {
+		return siteConfig.siteUrl;
+	}
+})();
+
+const { profile, projects } = siteConfig;
 ---
 
-<BaseLayout>
-	<section class="page-intro">
-		<h1>{siteConfig.title}</h1>
-		<p>{siteConfig.subtitle}</p>
+<BaseLayout isHome={true}>
+	<!-- 卷首：水墨远山与题卷 -->
+	<section class="ink-hero" aria-labelledby="hero-title">
+		<InkLandscape />
+
+		<div class="ink-hero-body">
+			<div class="ink-hero-eyebrow">
+				<span>{siteHost}</span>
+				<span class="eyebrow-dot" aria-hidden="true">·</span>
+				<span>{siteConfig.author}</span>
+			</div>
+
+			<div class="ink-hero-title-row">
+				<h1 id="hero-title">{siteConfig.title}</h1>
+				<InkSeal label="06" size="md" />
+			</div>
+
+			<p class="ink-hero-subtitle">{siteConfig.subtitle}</p>
+
+			{siteConfig.description && (
+				<p class="ink-hero-desc">{siteConfig.description}</p>
+			)}
+
+			{profile.motto && (
+				<blockquote class="ink-hero-motto">{profile.motto}</blockquote>
+			)}
+
+			<div class="ink-hero-actions">
+				<a class="ink-btn ink-btn--primary" href="/archive/">浏览归档</a>
+				<a class="ink-btn ink-btn--ghost" href="/about/">关于本站</a>
+				<span class="ink-hero-links">
+					{profile.github && (
+						<a
+							href={profile.github}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							GitHub
+						</a>
+					)}
+					<a href="/rss.xml">RSS</a>
+				</span>
+			</div>
+		</div>
+
+		{siteConfig.subtitle && (
+			<div class="ink-hero-vertical" aria-hidden="true">
+				<span>{siteConfig.subtitle}</span>
+			</div>
+		)}
 	</section>
 
-	<h2 class="section-title">最新文章</h2>
+	<!-- 砚边小记：仅复用仓库中已有信息，未知项留空 -->
+	<section class="ink-ledger" aria-label="站点与作者信息">
+		<div class="ink-ledger-grid">
+			<div class="ink-ledger-item">
+				<span class="ink-ledger-label">落款</span>
+				<span class="ink-ledger-value">
+					{siteConfig.author}
+					{profile.location && <span class="ink-ledger-sub"> · {profile.location}</span>}
+				</span>
+			</div>
 
-	{
-		recent.length > 0 ? (
-			<ul class="post-list">
-				{recent.map((post) => (
-					<PostCard post={post} />
-				))}
-			</ul>
-		) : (
-			<p class="empty">还没有文章。在 src/content/posts/ 下新建 .md 文件即可开始写作。</p>
-		)
-	}
+			{profile.interest && (
+				<div class="ink-ledger-item">
+					<span class="ink-ledger-label">志趣</span>
+					<span class="ink-ledger-value">{profile.interest}</span>
+				</div>
+			)}
 
-	{posts.length > recent.length && (
-		<p style="margin-top:2rem">
-			<a href="/archive/">查看全部 {posts.length} 篇文章 →</a>
-		</p>
+			{profile.email && (
+				<div class="ink-ledger-item">
+					<span class="ink-ledger-label">尺素</span>
+					<span class="ink-ledger-value">
+						<a href={`mailto:${profile.email}`}>{profile.email}</a>
+					</span>
+				</div>
+			)}
+
+			<div class="ink-ledger-item">
+				<span class="ink-ledger-label">卷帙</span>
+				<span class="ink-ledger-value">
+					{posts.length} 篇
+					<span class="ink-ledger-sub">
+						{latestPost ? ` · 更新于 ${formatDate(latestPost.data.published)}` : " · 素纸待墨"}
+					</span>
+				</span>
+			</div>
+
+			{profile.status && (
+				<div class="ink-ledger-item">
+					<span class="ink-ledger-label">近况</span>
+					<span class="ink-ledger-value">{profile.status}</span>
+				</div>
+			)}
+		</div>
+
+		{profile.bio && (
+			<div class="ink-ledger-bio">
+				<p>{profile.bio}</p>
+				<a class="ink-more-link" href="/about/">关于更多 →</a>
+			</div>
+		)}
+	</section>
+
+	<InkDivider />
+
+	<!-- 墨痕新章：最新文章 -->
+	<section class="ink-section" aria-labelledby="recent-posts-title">
+		<div class="ink-section-head">
+			<h2 id="recent-posts-title" class="section-title">
+				<span class="section-mark" aria-hidden="true"></span>
+				最新文章
+			</h2>
+			{posts.length > 0 && (
+				<a class="ink-more-link" href="/archive/">
+					全部 {posts.length} 篇 →
+				</a>
+			)}
+		</div>
+
+		{
+			recent.length > 0 ? (
+				<ul class="post-list">
+					{recent.map((post) => (
+						<PostCard post={post} />
+					))}
+				</ul>
+			) : (
+				<div class="ink-empty-scroll">
+					<svg
+						class="ink-empty-art"
+						width="72"
+						height="46"
+						viewBox="0 0 72 46"
+						fill="none"
+						xmlns="http://www.w3.org/2000/svg"
+						aria-hidden="true"
+					>
+						<ellipse
+							cx="36"
+							cy="31"
+							rx="24"
+							ry="8.5"
+							stroke="currentColor"
+							stroke-width="1.2"
+							stroke-opacity="0.45"
+						/>
+						<ellipse
+							cx="36"
+							cy="30"
+							rx="15"
+							ry="4.5"
+							fill="currentColor"
+							fill-opacity="0.16"
+						/>
+						<path
+							d="M17 19 L55 8"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-opacity="0.58"
+						/>
+						<path
+							d="M17 19 C13 20.5, 11 22.2, 10 23.6 C12.2 23.4, 15.2 22.3, 18.2 20.4 Z"
+							fill="var(--accent)"
+							fill-opacity="0.72"
+						/>
+						<circle cx="48" cy="29.5" r="1.4" fill="currentColor" fill-opacity="0.32" />
+					</svg>
+					<h3 class="ink-empty-title">素纸待墨</h3>
+					<p class="ink-empty-desc">
+						尚无已发布文章。在 <code>src/content/posts/</code> 下新建 Markdown 文档后，新篇将自动陈列于此。
+					</p>
+					<div class="ink-empty-links">
+						<a href="/about/">先看看关于页 →</a>
+					</div>
+				</div>
+			)
+		}
+
+		{posts.length > recent.length && (
+			<div class="ink-section-foot">
+				<a class="ink-btn ink-btn--ghost" href="/archive/">
+					查看全部 {posts.length} 篇文章 →
+				</a>
+			</div>
+		)}
+	</section>
+
+	<!-- 器物与作品：仅在 siteConfig.projects 填写后展示，当前留空 -->
+	{projects.length > 0 && (
+		<>
+			<InkDivider />
+			<section class="ink-section" aria-labelledby="projects-title">
+				<div class="ink-section-head">
+					<h2 id="projects-title" class="section-title">
+						<span class="section-mark" aria-hidden="true"></span>
+						器物与作品
+					</h2>
+				</div>
+				<div class="ink-projects-grid">
+					{projects.map((item) => (
+						<article class="ink-project-card">
+							<div class="ink-project-head">
+								<h3>
+									{item.href ? (
+										<a
+											href={item.href}
+											target={/^https?:\/\//.test(item.href) ? "_blank" : undefined}
+											rel={/^https?:\/\//.test(item.href) ? "noopener noreferrer" : undefined}
+										>
+											{item.name}
+										</a>
+									) : (
+										item.name
+									)}
+								</h3>
+								{item.tag && <span class="tag">{item.tag}</span>}
+							</div>
+							{item.description && <p class="desc">{item.description}</p>}
+						</article>
+					))}
+				</div>
+			</section>
+		</>
 	)}
 </BaseLayout>

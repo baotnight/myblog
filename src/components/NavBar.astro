@@ -10,7 +10,7 @@ function isCurrent(href: string): boolean {
 }
 ---
 
-<nav class="nav">
+<nav class="nav" aria-label="主导航">
 	{
 		siteConfig.nav.map((item) => (
 			<a
@@ -21,8 +21,15 @@ function isCurrent(href: string): boolean {
 			</a>
 		))
 	}
-	<button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换主题" title="切换主题">
-		<span aria-hidden="true">◐</span>
+	<button
+		id="theme-toggle"
+		class="theme-toggle"
+		type="button"
+		aria-label="切换宣纸浅墨与松烟夜墨主题"
+		title="切换昼 / 夜水墨主题"
+	>
+		<span class="theme-label theme-label--light" aria-hidden="true">昼</span>
+		<span class="theme-label theme-label--dark" aria-hidden="true">夜</span>
 	</button>
 </nav>
 

@@ -2,14 +2,20 @@
 import { siteConfig } from "@/config";
 import NavBar from "@components/NavBar.astro";
 import Footer from "@components/Footer.astro";
+import InkSeal from "@components/InkSeal.astro";
 import "@/styles/global.css";
 
 interface Props {
 	title?: string;
 	description?: string;
+	isHome?: boolean;
 }
 
-const { title, description = siteConfig.description } = Astro.props;
+const {
+	title,
+	description = siteConfig.description,
+	isHome = false,
+} = Astro.props;
 
 const pageTitle = title ? `${title} | ${siteConfig.title}` : siteConfig.title;
 
@@ -45,10 +51,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? siteConfig.siteUrl);
 		</script>
 	</head>
 
-	<body>
+	<body class:list={[{ "is-home": isHome }]}>
+		<div class="ink-paper-backdrop" aria-hidden="true"></div>
+
 		<header class="site-header">
 			<div class="container inner">
-				<a class="brand" href="/">{siteConfig.title}</a>
+				<a class="brand" href="/">
+					<InkSeal label="06" size="sm" />
+					<span class="brand-text">{siteConfig.title}</span>
+				</a>
 				<NavBar />
 			</div>
 		</header>

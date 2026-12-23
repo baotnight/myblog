@@ -1,0 +1,145 @@
+---
+/**
+ * 水墨远山与竹影意境背景（纯内联 SVG，自适应宣纸浅墨 / 松烟夜墨双主题）
+ */
+---
+
+<div class="ink-landscape" aria-hidden="true">
+	<svg
+		class="ink-landscape-svg"
+		viewBox="0 0 960 360"
+		preserveAspectRatio="xMaxYMax slice"
+		fill="none"
+		xmlns="http://www.w3.org/2000/svg"
+	>
+		<defs>
+			<!-- 淡墨晕染滤镜 -->
+			<filter id="ink-blur-far" x="-10%" y="-15%" width="120%" height="135%">
+				<feGaussianBlur stdDeviation="5.5" />
+			</filter>
+			<filter id="ink-blur-mist" x="-15%" y="-25%" width="130%" height="150%">
+				<feGaussianBlur stdDeviation="12" />
+			</filter>
+			<filter id="ink-blur-soft" x="-8%" y="-10%" width="116%" height="125%">
+				<feGaussianBlur stdDeviation="2.2" />
+			</filter>
+
+			<!-- 远山淡墨渐变 -->
+			<linearGradient id="mountain-far-grad" x1="560" y1="82" x2="560" y2="330" gradientUnits="userSpaceOnUse">
+				<stop offset="0%" stop-color="var(--ink-mountain-far)" stop-opacity="0.34" />
+				<stop offset="58%" stop-color="var(--ink-mountain-far)" stop-opacity="0.13" />
+				<stop offset="100%" stop-color="var(--ink-mountain-far)" stop-opacity="0" />
+			</linearGradient>
+
+			<!-- 中景青黛渐变 -->
+			<linearGradient id="mountain-mid-grad" x1="650" y1="138" x2="650" y2="352" gradientUnits="userSpaceOnUse">
+				<stop offset="0%" stop-color="var(--ink-mountain-mid)" stop-opacity="0.46" />
+				<stop offset="65%" stop-color="var(--ink-mountain-mid)" stop-opacity="0.18" />
+				<stop offset="100%" stop-color="var(--ink-mountain-mid)" stop-opacity="0" />
+			</linearGradient>
+
+			<!-- 近景浓墨渐变 -->
+			<linearGradient id="mountain-near-grad" x1="760" y1="204" x2="760" y2="360" gradientUnits="userSpaceOnUse">
+				<stop offset="0%" stop-color="var(--ink-mountain-near)" stop-opacity="0.62" />
+				<stop offset="55%" stop-color="var(--ink-mountain-near)" stop-opacity="0.24" />
+				<stop offset="100%" stop-color="var(--ink-mountain-near)" stop-opacity="0.02" />
+			</linearGradient>
+
+			<!-- 素月微晕 -->
+			<radialGradient id="ink-moon-grad" cx="0.5" cy="0.5" r="0.5">
+				<stop offset="0%" stop-color="var(--ink-moon)" stop-opacity="0.55" />
+				<stop offset="55%" stop-color="var(--ink-moon)" stop-opacity="0.22" />
+				<stop offset="100%" stop-color="var(--ink-moon)" stop-opacity="0" />
+			</radialGradient>
+
+			<!-- 云岚留白带 -->
+			<linearGradient id="mist-band-grad" x1="0" y1="0" x2="1" y2="0">
+				<stop offset="0%" stop-color="var(--bg)" stop-opacity="0" />
+				<stop offset="35%" stop-color="var(--bg)" stop-opacity="0.88" />
+				<stop offset="70%" stop-color="var(--bg)" stop-opacity="0.72" />
+				<stop offset="100%" stop-color="var(--bg)" stop-opacity="0" />
+			</linearGradient>
+		</defs>
+
+		<!-- 素月 / 淡日 -->
+		<circle cx="758" cy="86" r="56" fill="url(#ink-moon-grad)" />
+		<circle cx="758" cy="86" r="21" fill="var(--ink-moon)" fill-opacity="0.34" />
+
+		<!-- 远山（淡墨晕开） -->
+		<path
+			d="M270 330 C355 280, 412 225, 488 214 C544 206, 588 148, 650 112 C704 82, 742 132, 796 144 C848 156, 898 92, 960 118 L960 360 L270 360 Z"
+			fill="url(#mountain-far-grad)"
+			filter="url(#ink-blur-far)"
+		/>
+
+		<!-- 中景层峦 -->
+		<path
+			d="M390 356 C462 308, 520 264, 586 244 C644 226, 682 164, 738 154 C792 144, 834 198, 882 184 C916 174, 938 152, 960 162 L960 360 L390 360 Z"
+			fill="url(#mountain-mid-grad)"
+			filter="url(#ink-blur-soft)"
+		/>
+
+		<!-- 飘渺云岚（轻缓流动） -->
+		<g class="ink-mist-layer">
+			<ellipse
+				cx="635"
+				cy="248"
+				rx="235"
+				ry="24"
+				fill="url(#mist-band-grad)"
+				filter="url(#ink-blur-mist)"
+			/>
+			<ellipse
+				cx="790"
+				cy="286"
+				rx="190"
+				ry="18"
+				fill="url(#mist-band-grad)"
+				filter="url(#ink-blur-mist)"
+			/>
+		</g>
+
+		<!-- 近景山崖与岸石 -->
+		<path
+			d="M555 360 C622 328, 678 308, 742 292 C796 278, 836 232, 886 218 C918 209, 942 216, 960 206 L960 360 Z"
+			fill="url(#mountain-near-grad)"
+		/>
+
+		<!-- 右侧淡墨竹枝剪影（错开右上角竖排题注留白） -->
+		<g class="ink-bamboo" stroke="var(--ink-mountain-near)" stroke-linecap="round">
+			<!-- 主竹竿 -->
+			<path d="M904 358 Q912 292, 928 232 Q936 204, 948 182" stroke-width="2" stroke-opacity="0.32" />
+			<path d="M926 358 Q934 302, 954 252" stroke-width="1.35" stroke-opacity="0.22" />
+			<!-- 竹节 -->
+			<path d="M908 308 L916 309" stroke-width="1.5" stroke-opacity="0.34" />
+			<path d="M916 266 L924 267" stroke-width="1.4" stroke-opacity="0.32" />
+			<path d="M927 228 L934 229" stroke-width="1.3" stroke-opacity="0.3" />
+			<!-- 细枝与竹叶 -->
+			<path d="M928 230 Q898 220, 876 206" stroke-width="1" stroke-opacity="0.26" />
+			<path d="M938 202 Q914 196, 896 186" stroke-width="0.9" stroke-opacity="0.22" />
+			<path d="M897 220 Q876 214, 860 223 Q878 223, 897 220 Z" fill="var(--ink-mountain-near)" fill-opacity="0.3" stroke="none" />
+			<path d="M884 211 Q868 196, 854 195 Q867 205, 884 211 Z" fill="var(--ink-mountain-near)" fill-opacity="0.26" stroke="none" />
+			<path d="M912 195 Q894 189, 880 194 Q895 196, 912 195 Z" fill="var(--ink-mountain-near)" fill-opacity="0.22" stroke="none" />
+			<path d="M942 194 Q952 182, 959 175 Q950 189, 942 194 Z" fill="var(--ink-mountain-near)" fill-opacity="0.22" stroke="none" />
+		</g>
+
+		<!-- 水面一叶小舟与细波 -->
+		<g opacity="0.42" fill="var(--ink-mountain-near)">
+			<path d="M622 323 Q639 330, 658 323 Q640 326, 622 323 Z" />
+			<path d="M636 324 L639 317 L643 324 Z" opacity="0.7" />
+			<path
+				d="M598 331 Q636 333, 676 331"
+				stroke="var(--ink-mountain-near)"
+				stroke-width="0.85"
+				stroke-opacity="0.35"
+				fill="none"
+			/>
+		</g>
+
+		<!-- 远空飞鸟（两笔淡墨） -->
+		<g stroke="var(--ink-mountain-near)" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.36">
+			<path d="M674 114 Q679 109, 684 113 Q689 108, 695 112" />
+			<path d="M704 126 Q708 122, 712 125 Q716 121, 720 124" />
+		</g>
+	</svg>
+</div>

@@ -1,8 +1,54 @@
 /**
  * 站点全局配置。
- * 部署前请把下面的占位信息改成你自己的内容。
+ * 已有信息直接复用；未知的个人扩展字段先留空，后续按需填写即可自动展示。
  */
-export const siteConfig = {
+
+export interface NavLink {
+	text: string;
+	href: string;
+}
+
+export interface SiteProfile {
+	/** 兴趣方向 */
+	interest: string;
+	/** 联系邮箱 */
+	email: string;
+	/** GitHub 主页地址 */
+	github: string;
+	/** GitHub 显示名 */
+	githubLabel: string;
+	/** 简短自述 */
+	bio: string;
+	/** 个人题字 / 座右铭（未知，留空不展示） */
+	motto: string;
+	/** 所在城市 / 坐标（未知，留空不展示） */
+	location: string;
+	/** 当前近况（未知，留空不展示） */
+	status: string;
+}
+
+export interface SiteProject {
+	name: string;
+	description: string;
+	href?: string;
+	tag?: string;
+}
+
+export interface SiteConfig {
+	title: string;
+	subtitle: string;
+	description: string;
+	siteUrl: string;
+	lang: string;
+	author: string;
+	postsPerPage: number;
+	nav: readonly NavLink[];
+	footer: readonly NavLink[];
+	profile: SiteProfile;
+	projects: readonly SiteProject[];
+}
+
+export const siteConfig: SiteConfig = {
 	/** 站点标题，显示在导航栏与浏览器标签页 */
 	title: "060147 的博客",
 
@@ -36,6 +82,19 @@ export const siteConfig = {
 		{ text: "RSS", href: "/rss.xml" },
 		{ text: "GitHub", href: "https://github.com/baotnight" },
 	],
-} as const;
 
-export type SiteConfig = typeof siteConfig;
+	/** 复用自 about.md 与站点配置的已知信息，未知字段先留空 */
+	profile: {
+		interest: "编码",
+		email: "zshrj180647@163.com",
+		github: "https://github.com/baotnight",
+		githubLabel: "baotnight",
+		bio: "这里记录我在编码过程中的笔记、踩过的坑和一些想法。",
+		motto: "",
+		location: "",
+		status: "",
+	},
+
+	/** 精选项目或作品（未知，暂留空；后续填写后将在首页自动呈现） */
+	projects: [],
+};
