@@ -2,6 +2,12 @@
    全局水墨样式系统：宣纸浅墨（亮） / 松烟夜墨（暗）
    ============================================================ */
 
+@property --ink-radius {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 0px;
+}
+
 :root {
 	/* 宣纸与墨色阶 */
 	--bg: #f5f2ea;
@@ -303,6 +309,7 @@ body.is-home main {
 /* ---------- 主题切换（昼 / 夜） ---------- */
 
 .theme-toggle {
+	position: relative;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -321,6 +328,32 @@ body.is-home main {
 		border-color 0.2s ease,
 		color 0.2s ease,
 		transform 0.2s ease;
+}
+
+.theme-toggle::after {
+	content: "";
+	position: absolute;
+	inset: -3px;
+	border-radius: 50%;
+	border: 1.5px solid var(--accent);
+	opacity: 0;
+	pointer-events: none;
+	transform: scale(0.85);
+}
+
+.theme-toggle.is-rippling::after {
+	animation: ink-btn-ripple 0.65s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+}
+
+@keyframes ink-btn-ripple {
+	0% {
+		opacity: 0.6;
+		transform: scale(0.95);
+	}
+	100% {
+		opacity: 0;
+		transform: scale(2.15);
+	}
 }
 
 .theme-toggle:hover {
@@ -1093,6 +1126,164 @@ body.is-home main {
 
 .post-nav a {
 	max-width: 48%;
+}
+
+/* ---------- 主题切换水墨晕染动效 ---------- */
+
+.ink-svg-defs {
+	position: fixed;
+	width: 0;
+	height: 0;
+	pointer-events: none;
+	overflow: hidden;
+}
+
+.ink-wash-veil {
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+	z-index: 9999;
+	display: none;
+}
+
+/* 仅在 View Transition 新快照中激活，作为晕染前锋的淡墨云边 */
+.ink-wash-veil.is-active {
+	display: block;
+	view-transition-name: ink-wash-veil;
+	background:
+		radial-gradient(circle at 22% 30%, rgba(72, 86, 94, 0.28), transparent 45%),
+		radial-gradient(circle at 78% 68%, rgba(44, 52, 58, 0.24), transparent 50%),
+		rgba(28, 33, 37, 0.34);
+}
+
+:root[data-theme-transition="to-light"] .ink-wash-veil.is-active {
+	background:
+		radial-gradient(circle at 26% 32%, rgba(235, 228, 212, 0.32), transparent 48%),
+		radial-gradient(circle at 74% 66%, rgba(215, 206, 188, 0.28), transparent 52%),
+		rgba(245, 242, 234, 0.36);
+}
+
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-group(ink-wash-veil),
+::view-transition-old(ink-wash-veil),
+::view-transition-new(ink-wash-veil) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+
+:root[data-theme-transition]::view-transition-old(root) {
+	z-index: 1;
+}
+
+:root[data-theme-transition]::view-transition-new(root) {
+	z-index: 2;
+	--ink-radius: 0px;
+	mask-image: radial-gradient(
+		circle at var(--ink-x, 92%) var(--ink-y, 33px),
+		#000 max(0px, calc(var(--ink-radius) - var(--ink-feather, 220px))),
+		rgba(0, 0, 0, 0.88) max(0px, calc(var(--ink-radius) - var(--ink-feather, 220px) * 0.72)),
+		rgba(0, 0, 0, 0.5) max(0px, calc(var(--ink-radius) - var(--ink-feather, 220px) * 0.42)),
+		rgba(0, 0, 0, 0.14) max(0px, calc(var(--ink-radius) - var(--ink-feather, 220px) * 0.16)),
+		transparent var(--ink-radius)
+	);
+	-webkit-mask-image: radial-gradient(
+		circle at var(--ink-x, 92%) var(--ink-y, 33px),
+		#000 max(0px, calc(var(--ink-radius) - var(--ink-feather, 220px))),
+		rgba(0, 0, 0, 0.88) max(0px, calc(var(--ink-radius) - var(--ink-feather, 220px) * 0.72)),
+		rgba(0, 0, 0, 0.5) max(0px, calc(var(--ink-radius) - var(--ink-feather, 220px) * 0.42)),
+		rgba(0, 0, 0, 0.14) max(0px, calc(var(--ink-radius) - var(--ink-feather, 220px) * 0.16)),
+		transparent var(--ink-radius)
+	);
+	animation: ink-theme-bloom 920ms cubic-bezier(0.22, 0.86, 0.32, 1) both;
+}
+
+:root[data-theme-transition]::view-transition-old(ink-wash-veil) {
+	display: none;
+}
+
+:root[data-theme-transition]::view-transition-new(ink-wash-veil) {
+	z-index: 3;
+	--ink-radius: 0px;
+	filter: url(#ink-wash-edge);
+	mask-image: radial-gradient(
+		circle at var(--ink-x, 92%) var(--ink-y, 33px),
+		transparent max(0px, calc(var(--ink-radius) - var(--ink-feather, 220px) * 1.15)),
+		rgba(0, 0, 0, 0.85) max(0px, calc(var(--ink-radius) - var(--ink-feather, 220px) * 0.48)),
+		rgba(0, 0, 0, 0.32) max(0px, calc(var(--ink-radius) - var(--ink-feather, 220px) * 0.1)),
+		transparent calc(var(--ink-radius) + var(--ink-feather, 220px) * 0.25)
+	);
+	-webkit-mask-image: radial-gradient(
+		circle at var(--ink-x, 92%) var(--ink-y, 33px),
+		transparent max(0px, calc(var(--ink-radius) - var(--ink-feather, 220px) * 1.15)),
+		rgba(0, 0, 0, 0.85) max(0px, calc(var(--ink-radius) - var(--ink-feather, 220px) * 0.48)),
+		rgba(0, 0, 0, 0.32) max(0px, calc(var(--ink-radius) - var(--ink-feather, 220px) * 0.1)),
+		transparent calc(var(--ink-radius) + var(--ink-feather, 220px) * 0.25)
+	);
+	animation:
+		ink-theme-bloom 920ms cubic-bezier(0.22, 0.86, 0.32, 1) both,
+		ink-veil-fade 920ms ease-out both;
+}
+
+@keyframes ink-theme-bloom {
+	from {
+		--ink-radius: 0px;
+	}
+	to {
+		--ink-radius: var(--ink-end-radius, 1800px);
+	}
+}
+
+@keyframes ink-veil-fade {
+	0% {
+		opacity: 0;
+	}
+	14% {
+		opacity: 1;
+	}
+	72% {
+		opacity: 0.72;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+
+/* 非 View Transitions 浏览器的柔和晕染降级 */
+.ink-wash-veil.is-fallback {
+	display: block;
+	--ink-radius: 0px;
+	background: radial-gradient(
+		circle at var(--ink-x, 92%) var(--ink-y, 33px),
+		rgba(20, 23, 25, 0.92) max(0px, calc(var(--ink-radius) - var(--ink-feather, 220px))),
+		rgba(44, 52, 58, 0.5) max(0px, calc(var(--ink-radius) - var(--ink-feather, 220px) * 0.35)),
+		transparent var(--ink-radius)
+	);
+	animation:
+		ink-theme-bloom 740ms cubic-bezier(0.22, 0.86, 0.32, 1) both,
+		ink-fallback-fade 740ms ease-out both;
+}
+
+:root[data-theme-transition="to-light"] .ink-wash-veil.is-fallback {
+	background: radial-gradient(
+		circle at var(--ink-x, 92%) var(--ink-y, 33px),
+		rgba(245, 242, 234, 0.92) max(0px, calc(var(--ink-radius) - var(--ink-feather, 220px))),
+		rgba(230, 224, 210, 0.5) max(0px, calc(var(--ink-radius) - var(--ink-feather, 220px) * 0.35)),
+		transparent var(--ink-radius)
+	);
+}
+
+@keyframes ink-fallback-fade {
+	0% {
+		opacity: 0;
+	}
+	32% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+	}
 }
 
 /* ---------- 响应式与动效偏好 ---------- */

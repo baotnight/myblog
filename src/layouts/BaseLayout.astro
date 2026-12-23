@@ -54,6 +54,29 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? siteConfig.siteUrl);
 	<body class:list={[{ "is-home": isHome }]}>
 		<div class="ink-paper-backdrop" aria-hidden="true"></div>
 
+		<!-- 主题切换时的水墨晕染前锋层与毛边滤镜（平时隐藏，零额外渲染开销） -->
+		<svg class="ink-svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+			<defs>
+				<filter id="ink-wash-edge" x="-12%" y="-12%" width="124%" height="124%">
+					<feTurbulence
+						type="fractalNoise"
+						baseFrequency="0.018"
+						numOctaves="3"
+						seed="7"
+						result="noise"
+					/>
+					<feDisplacementMap
+						in="SourceGraphic"
+						in2="noise"
+						scale="28"
+						xChannelSelector="R"
+						yChannelSelector="G"
+					/>
+				</filter>
+			</defs>
+		</svg>
+		<div id="ink-wash-veil" class="ink-wash-veil" aria-hidden="true"></div>
+
 		<header class="site-header">
 			<div class="container inner">
 				<a class="brand" href="/">

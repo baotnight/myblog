@@ -34,15 +34,124 @@ function isCurrent(href: string): boolean {
 </nav>
 
 <script>
+	interface ViewTransitionLike {
+		ready: Promise<void>;
+		finished: Promise<void>;
+		skipTransition?: () => void;
+	}
+
+	type DocWithVT = Document & {
+		startViewTransition?: (cb: () => void) => ViewTransitionLike;
+	};
+
 	const btn = document.getElementById("theme-toggle");
-	btn?.addEventListener("click", () => {
-		const root = document.documentElement;
-		const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-		root.setAttribute("data-theme", next);
+	const veil = document.getElementById("ink-wash-veil");
+	let activeTransition: ViewTransitionLike | null = null;
+	let rippleTimer: number | null = null;
+
+	function applyTheme(next: "light" | "dark") {
+		document.documentElement.setAttribute("data-theme", next);
 		try {
 			localStorage.setItem("theme", next);
 		} catch {
 			/* 忽略隐私模式下的写入失败 */
 		}
+	}
+
+	function triggerButtonRipple() {
+		if (!btn) return;
+		btn.classList.remove("is-rippling");
+		void btn.offsetWidth;
+		btn.classList.add("is-rippling");
+		if (rippleTimer !== null) window.clearTimeout(rippleTimer);
+		rippleTimer = window.setTimeout(() => {
+			btn.classList.remove("is-rippling");
+			rippleTimer = null;
+		}, 680);
+	}
+
+	btn?.addEventListener("click", () => {
+		const root = document.documentElement;
+		const current = root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+		const next: "light" | "dark" = current === "dark" ? "light" : "dark";
+		const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+		if (reducedMotion) {
+			applyTheme(next);
+			return;
+		}
+
+		// 以右上角切换按钮的几何中心作为落墨原点
+		const rect = btn.getBoundingClientRect();
+		const x = rect.left + rect.width / 2;
+		const y = rect.top + rect.height / 2;
+		const maxRadius = Math.hypot(
+			Math.max(x, window.innerWidth - x),
+			Math.max(y, window.innerHeight - y),
+		);
+		const feather = Math.min(260, Math.max(130, maxRadius * 0.16));
+		const endRadius = maxRadius + feather + 32;
+
+		root.style.setProperty("--ink-x", `${x.toFixed(1)}px`);
+		root.style.setProperty("--ink-y", `${y.toFixed(1)}px`);
+		root.style.setProperty("--ink-feather", `${feather.toFixed(1)}px`);
+		root.style.setProperty("--ink-end-radius", `${endRadius.toFixed(1)}px`);
+
+		triggerButtonRipple();
+
+		const doc = document as DocWithVT;
+		if (typeof doc.startViewTransition === "function") {
+			if (activeTransition) {
+				try {
+					activeTransition.skipTransition?.();
+				} catch {
+					/* 忽略中断已结束过渡的异常 */
+				}
+			}
+
+			const direction = next === "dark" ? "to-dark" : "to-light";
+			root.setAttribute("data-theme-transition", direction);
+
+			const transition = doc.startViewTransition(() => {
+				applyTheme(next);
+				veil?.classList.add("is-active");
+			});
+
+			activeTransition = transition;
+
+			transition.finished
+				.catch(() => {
+					/* 忽略连续点击时的中止 */
+				})
+				.finally(() => {
+					if (activeTransition === transition) {
+						activeTransition = null;
+						root.removeAttribute("data-theme-transition");
+						veil?.classList.remove("is-active");
+					}
+				});
+			return;
+		}
+
+		// 不支持 View Transitions 的浏览器：使用柔边水墨遮罩降级晕染
+		if (!veil) {
+			applyTheme(next);
+			return;
+		}
+
+		const direction = next === "dark" ? "to-dark" : "to-light";
+		root.setAttribute("data-theme-transition", direction);
+		veil.classList.remove("is-fallback");
+		void veil.offsetWidth;
+		veil.classList.add("is-fallback");
+
+		window.setTimeout(() => {
+			applyTheme(next);
+		}, 240);
+
+		window.setTimeout(() => {
+			veil.classList.remove("is-fallback");
+			root.removeAttribute("data-theme-transition");
+		}, 760);
 	});
 </script>
