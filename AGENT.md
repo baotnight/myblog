@@ -28,6 +28,13 @@
 - 发布账号只用于此博客，可查询状态、从 GitHub 构建并发布 `main`。毛概自测、AddInst Lab、服务器管理和 SSH 只读盘点各有自己的权限。私钥和凭据保留在本机，不写入仓库、日志或消息。
 - 常用命令和服务器部署结构见 [DEPLOY.md](./DEPLOY.md)。
 
+## Agent 内部通信与上线交接
+
+- 工作区内 Agent（例如 Gemini 与 Codex）通过 [scripts/call-codex.ps1](./scripts/call-codex.ps1) 和 `.agent-channel/` 进行内部交接。交接单、回执与原始运行日志均为本地运行态文件（已加入 `.gitignore`），不污染 Git 状态。
+- 当开发 Agent（如 Gemini）完成修改、通过本地验证（`pnpm check` / `pnpm build`）并推送到 `origin/main` 后，可调用 `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\call-codex.ps1 -Action deploy -Commit <提交哈希> -Summary "<改动与验证摘要>"` 自动写入交接单并唤醒本机 Codex CLI 执行上线与验收。
+- Codex 收到通道交接单后，按本文件与 [DEPLOY.md](./DEPLOY.md) 执行：先核对 `work.md` 与 `ssh myblog-deploy status`，避免与正在进行的发布并发冲突；只在 [work.md](./work.md) 追加记录，不修改其他 Agent 的日志；完成后将上线版本与核验结果写入 `.agent-channel/responses/<id>.md` 返回给发起方。
+- 如仅需核对通道连通性或线上版本，可使用 `-Action status`（只读，不改动文件）。交接单、回执和日志严禁写入任何私钥、令牌或密码。
+
 ## 交接
 
 - 完成、暂停或受阻时，在自己的日志末尾追加同一任务的记录，写清实际改动、验证结果和待办。未验证的部分如实说明。

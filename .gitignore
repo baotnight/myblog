@@ -23,3 +23,9 @@ pnpm-debug.log*
 .idea/
 *.iml
 .vscode/
+
+# local agent handoff runtime files
+.agent-channel/requests/
+.agent-channel/responses/
+.agent-channel/logs/
+.agent-channel/latest.json
