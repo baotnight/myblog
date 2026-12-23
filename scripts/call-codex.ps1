@@ -100,8 +100,8 @@ $actionInstruction = switch ($Action) {
 请按 AGENT.md 与 DEPLOY.md 的规则处理本次线上发布交接：
 1. 先读取 AGENT.md、DEPLOY.md、work.md、work_gemini.md 以及交接单 .agent-channel/requests/$handoffId.json。
 2. 检查 git status --short --branch 与 ssh myblog-deploy status，确认线上当前版本和 origin/main 目标提交（$Commit）是否在范围内。
-3. 若 work.md 显示已有另一条未完成的同目标发布正在进行，避免并发冲突并如实汇报；若目标提交已上线，只需完成线上核验并汇报；否则按安全可靠的方式将目标版本上线（注意服务器内存限制，必要时结合 DEPLOY.md 流程核对）。
-4. 发布/核验完成后，验证 ssh myblog-deploy status、公网首页与 /api/health，并将你的操作记录追加到 work.md 末尾（不要修改 work_gemini.md）。
+3. 若同目标发布正在进行，避免并发冲突并如实汇报。否则在仓库根目录执行 python scripts/deploy.py --commit $Commit 完成本地构建、离线上传与上线检查。使用已有 SSH 入口，无需 Workbench。
+4. 使用脚本返回的版本、首页与健康检查结果，在 work.md 末尾追加本次操作记录（不要修改 work_gemini.md）。
 5. 最后返回简洁中文回执，包含：状态（已完成/已在线/受阻）、线上提交哈希、健康检查与首页核验结果、遗留待办（如有）。
 "@
 	}
